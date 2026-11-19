@@ -1,0 +1,72 @@
+{% extends "customer_service/_portal_base_placeholder.html" %}{% load static %}
+{% block title %}Schedule{% endblock %}
+{% block page_title %}
+  <h1 class="lv-page-title">Schedule.</h1>
+  <p class="lv-page-subtitle">Calls, visits and deliveries planned for each case, at every stage.</p>
+{% endblock %}
+{% block content %}
+<nav class="lv-tabs" aria-label="Schedule groups">
+  {% for key, label in views.items %}
+    <a href="?view={{ key }}"{% if key == view %} aria-current="page"{% endif %}>{{ label }}{% if key == "upcoming" %} <span class="tabular text-muted">{{ counts.upcoming }}</span>{% elif key == "overdue" and counts.overdue %} <span class="badge badge-soft badge-sm badge-error tabular">{{ counts.overdue }}</span>{% endif %}</a>
+  {% endfor %}
+</nav>
+
+<form method="get" class="lv-card lv-filterbar" role="search" aria-label="Filter the schedule">
+  <input type="hidden" name="view" value="{{ view }}">
+  <div class="lv-filterbar-fields lv-filterbar-fields-3">
+    <div class="lv-field lv-field-grow">
+      <label class="lv-label" for="s-q">Search</label>
+      <input class="input w-full" id="s-q" name="q" type="search" value="{{ q }}" maxlength="100" placeholder="File no., customer, invoice…">
+    </div>
+    <div class="lv-field">
+      <label class="lv-label" for="s-stage">Stage</label>
+      <select class="select w-full" id="s-stage" name="stage">
+        <option value="">Any stage</option>
+        {% for key, label in stages %}<option value="{{ key }}"{% if key == stage %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="lv-field">
+      <label class="lv-label" for="s-type">Activity</label>
+      <select class="select w-full" id="s-type" name="activity_type">
+        <option value="">Any activity</option>
+        {% for key, label in activity_types %}<option value="{{ key }}"{% if key == activity_type %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+  </div>
+  <div class="lv-filterbar-actions">
+    <button type="submit" class="btn btn-primary">Apply</button>
+    {% if filtered %}<a class="btn btn-ghost" href="?view={{ view }}">Clear</a>{% endif %}
+  </div>
+</form>
+
+<p class="text-sm text-muted lv-result-count" role="status">
+  {{ page.paginator.count }} activit{{ page.paginator.count|pluralize:"y,ies" }}{% if page.paginator.num_pages > 1 %} · page {{ page.number }} of {{ page.paginator.num_pages }}{% endif %}
+</p>
+
+{% if page.object_list %}
+  {% include "customer_service/_schedule_table.html" with items=page.object_list caption="Scheduled activities" show_file=True %}
+  {% if page.paginator.num_pages > 1 %}
+    <nav class="lv-pagination" aria-label="Pages">
+      {% if page.has_previous %}<a class="btn btn-ghost btn-sm" href="{% querystring page=page.previous_page_number %}">← Previous</a>{% endif %}
+      <span class="text-sm text-muted tabular">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}<a class="btn btn-ghost btn-sm" href="{% querystring page=page.next_page_number %}">Next →</a>{% endif %}
+    </nav>
+  {% endif %}
+{% else %}
+  <div class="lv-card"><div class="lv-card-body lv-empty">
+    <svg class="lv-icon lv-icon-lg lv-empty-icon" aria-hidden="true" focusable="false"><use href="{% static 'customer_service/placeholder-icons.svg' %}#calendar"></use></svg>
+    {% if filtered %}
+      <p><strong>Nothing matches these filters.</strong></p>
+      <p class="text-muted text-sm"><a class="lv-link" href="?view={{ view }}">Clear the filters</a> to see everything in this group.</p>
+    {% elif view == "overdue" %}
+      <p><strong>Nothing overdue.</strong></p>
+      <p class="text-muted text-sm">Every planned activity is either done or still ahead.</p>
+    {% elif view == "done" %}
+      <p><strong>No completed activities yet.</strong></p>
+    {% else %}
+      <p><strong>Nothing scheduled.</strong></p>
+      <p class="text-muted text-sm">Open a service file and use “Schedule an activity”.</p>
+    {% endif %}
+  </div></div>
+{% endif %}
+{% endblock %}

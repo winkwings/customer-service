@@ -1,0 +1,92 @@
+{% load static %}<!doctype html>
+{% comment %}
+  TODO-PORTAL: PLACEHOLDER SHELL. Replace this whole file with the Portal's shared
+  base template. The Portal owns the header, app switcher, account menu, theme
+  switch, sign-out and footer. Module pages only fill these blocks:
+    title · page_kind · page_navigation · page_title · page_actions · content
+  Block names here mirror the data-ui-slot names; the real Django block names
+  must come from the company.
+{% endcomment %}
+<html lang="en" data-theme="levida-light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>{% block title %}Customer service{% endblock %} · Levida</title>
+  {# TODO-PORTAL: /static/ui/theme.js, /static/ui/levida.css, /static/portal/session.js, /static/ui/levida.js #}
+  <script src="{% static 'customer_service/placeholder-theme.js' %}"></script>
+  <link rel="stylesheet" href="{% static 'customer_service/placeholder-levida.css' %}">
+  <script src="{% static 'customer_service/placeholder-levida.js' %}" defer></script>
+</head>
+<body data-ui-shell="staff" data-ui-page-kind="{% block page_kind %}browse{% endblock %}" data-ui-nav-mode="bottom" data-session-state="{{ portal_session_state }}">
+  <a class="lv-skip" href="#main">Skip to content</a>
+
+  <header class="lv-header" data-ui-slot="header">
+    <a class="lv-brand" href="{% url 'customer_service:home' %}" data-ui-slot="brand">
+      <span class="lv-brand-mark" aria-hidden="true">L</span>
+      <span class="lv-brand-text"><strong>Levida</strong><span class="text-muted">Customer service</span></span>
+    </a>
+    <details class="lv-account" data-ui-slot="account_controls">
+      <summary class="btn btn-ghost lv-account-button" aria-label="Account menu">
+        <span class="lv-avatar" aria-hidden="true">{{ request.user.get_username|slice:":1"|upper }}</span>
+        <span class="lv-account-name">{{ request.user.get_full_name|default:request.user.get_username }}</span>
+      </summary>
+      <div class="lv-account-menu">
+        <p class="text-sm"><strong>{{ request.user.get_full_name|default:request.user.get_username }}</strong><br><span class="text-muted">{{ user_role|default:"No role" }}</span></p>
+        <fieldset class="lv-field">
+          <legend class="lv-label">Theme</legend>
+          <div class="lv-segmented" role="group" aria-label="Theme">
+            <button type="button" class="lv-seg-btn" data-lv-theme-choice="light">Light</button>
+            <button type="button" class="lv-seg-btn" data-lv-theme-choice="dark">Dark</button>
+            <button type="button" class="lv-seg-btn" data-lv-theme-choice="system">System</button>
+          </div>
+        </fieldset>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+          <button type="submit" class="btn btn-ghost w-full">Sign out</button>
+        </form>
+      </div>
+    </details>
+  </header>
+
+  <div class="lv-shell">
+    <aside class="lv-sidebar" data-ui-slot="app_navigation">
+      {% include "customer_service/_nav.html" with nav_class="lv-nav" %}
+    </aside>
+
+    <main id="main" class="lv-main" tabindex="-1">
+      <div class="lv-content">
+        <div data-ui-slot="page_navigation">{% block page_navigation %}{% endblock %}</div>
+        <div class="lv-page-header">
+          <div data-ui-slot="page_title">{% block page_title %}{% endblock %}</div>
+          <div class="lv-page-actions" data-ui-slot="page_actions">{% block page_actions %}{% endblock %}</div>
+        </div>
+
+        {% if messages %}
+          <div class="lv-toasts" role="status" aria-live="polite">
+            {% for message in messages %}
+              <div class="alert alert-{{ message.tags|default:'info' }} lv-toast" data-lv-toast="{{ message.tags }}">
+                <span>{{ message }}</span>
+                <button type="button" class="btn btn-ghost btn-sm" data-lv-dismiss aria-label="Dismiss message">✕</button>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <div data-ui-slot="content">{% block content %}{% endblock %}</div>
+      </div>
+      <footer class="lv-footer text-sm text-muted">All times shown in Toronto time. · Prototype build.</footer>
+    </main>
+  </div>
+
+  {% include "customer_service/_nav.html" with nav_class="lv-bottomnav" %}
+
+  <dialog id="lv-confirm" class="lv-dialog" aria-labelledby="lv-confirm-title">
+    <h2 id="lv-confirm-title" class="lv-card-title">Are you sure?</h2>
+    <p class="text-muted" data-lv-confirm-text></p>
+    <div class="lv-dialog-actions">
+      <button type="button" class="btn btn-ghost" data-lv-confirm-cancel>Cancel</button>
+      <button type="button" class="btn btn-error" data-lv-confirm-ok>Confirm</button>
+    </div>
+  </dialog>
+</body>
+</html>

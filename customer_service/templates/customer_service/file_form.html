@@ -1,0 +1,117 @@
+{% extends "customer_service/_portal_base_placeholder.html" %}{% load static %}
+{% block title %}{% if is_create %}New service file{% else %}Edit file {{ file.file_number }}{% endif %}{% endblock %}
+{% block page_kind %}task{% endblock %}
+{% block page_navigation %}<a class="lv-back" href="{{ back }}">← {% if is_create %}Service files{% else %}File {{ file.file_number }}{% endif %}</a>{% endblock %}
+{% block page_title %}
+  {% if is_create %}
+    <h1 class="lv-page-title">Open a service file.</h1>
+    <p class="lv-page-subtitle">Record the customer, the purchase and the issue. You can fill in the rest after inspection.</p>
+  {% else %}
+    <h1 class="lv-page-title">Edit service file <span class="tabular">{{ file.file_number }}</span>.</h1>
+    <p class="lv-page-subtitle">Every change is saved in the file's activity history.</p>
+  {% endif %}
+{% endblock %}
+{% block page_actions %}
+  <a class="btn btn-ghost" href="{{ back }}">Cancel</a>
+  <button type="submit" form="service-file-form" class="btn btn-primary">{% if is_create %}Save service file{% else %}Save changes{% endif %}</button>
+{% endblock %}
+{% block content %}
+<div class="lv-form-wrap">
+  <section class="lv-card lv-summary" aria-label="File summary">
+    <div class="lv-card-body">
+      <dl class="lv-kv lv-kv-inline">
+        <div><dt>File no.</dt><dd class="tabular">{% if is_create %}Assigned after save{% else %}{{ file.file_number }}{% endif %}</dd></div>
+        <div><dt>{% if is_create %}Date{% else %}Opened{% endif %}</dt><dd class="tabular">{% if is_create %}{% now "M j, Y" %}{% else %}{{ file.created_at|date:"M j, Y" }}{% endif %} · Toronto</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  {% if conflict %}
+    <div class="alert alert-error lv-alert" role="alert" tabindex="-1" data-lv-error-summary>
+      <svg class="lv-icon" aria-hidden="true" focusable="false"><use href="{% static 'customer_service/placeholder-icons.svg' %}#triangle-alert"></use></svg>
+      <div>
+        <p><strong>Not saved.</strong> {{ conflict }}</p>
+        {% if not is_create %}<p><a class="lv-link" href="{% url 'customer_service:file_detail' file.file_number %}" target="_blank" rel="noopener">Open the latest version in a new tab</a></p>{% endif %}
+      </div>
+    </div>
+  {% elif form.errors %}
+    <div class="lv-error-summary" role="alert" tabindex="-1" data-lv-error-summary aria-labelledby="error-summary-title">
+      <h2 id="error-summary-title" class="text-base"><strong>Please fix {{ form.errors|length }} thing{{ form.errors|length|pluralize }} before saving.</strong></h2>
+      <ul>
+        {% for field in form %}{% if field.errors %}<li><a class="lv-link" href="#{{ field.auto_id }}">{{ field.label }}: {{ field.errors|join:" " }}</a></li>{% endif %}{% endfor %}
+        {% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+
+  <form method="post" id="service-file-form" novalidate data-dirty-form>
+    {% csrf_token %}
+    <input type="hidden" name="portal_session_state" value="{{ portal_session_state }}">
+    {% if is_create %}<input type="hidden" name="create_token" value="{{ create_token }}">{% else %}<input type="hidden" name="version" value="{{ version }}">{% endif %}
+    <input type="hidden" name="return_to" value="{{ back }}">
+
+    <section class="lv-card" aria-labelledby="step-1">
+      <div class="lv-card-body">
+        <h2 class="lv-card-title" id="step-1"><span class="text-accent tabular me-2">01</span>Customer</h2>
+        <p class="lv-hint">Who reported the issue and how to reach them.</p>
+        <div class="lv-fields lv-fields-2">
+          {% include "customer_service/_field.html" with field=form.customer_name %}
+          {% include "customer_service/_field.html" with field=form.phone %}
+          {% include "customer_service/_field.html" with field=form.email %}
+          {% include "customer_service/_field.html" with field=form.address %}
+        </div>
+      </div>
+    </section>
+
+    <section class="lv-card" aria-labelledby="step-2">
+      <div class="lv-card-body">
+        <h2 class="lv-card-title" id="step-2"><span class="text-accent tabular me-2">02</span>Purchase</h2>
+        <p class="lv-hint">From the Levida invoice. Leave blank if you don't have it yet.</p>
+        <div class="lv-fields lv-fields-2">
+          {% include "customer_service/_field.html" with field=form.invoice_number %}
+          {% include "customer_service/_field.html" with field=form.invoice_date %}
+          {% include "customer_service/_field.html" with field=form.product %}
+          {% include "customer_service/_field.html" with field=form.product_description %}
+        </div>
+      </div>
+    </section>
+
+    <section class="lv-card" aria-labelledby="step-3">
+      <div class="lv-card-body">
+        <h2 class="lv-card-title" id="step-3"><span class="text-accent tabular me-2">03</span>Issue</h2>
+        <p class="lv-hint">Damage type and cause can stay “Not recorded” until someone inspects it.</p>
+        <div class="lv-fields lv-fields-2">
+          {% include "customer_service/_field.html" with field=form.service_type %}
+          {% include "customer_service/_field.html" with field=form.warranty_type %}
+          {% include "customer_service/_field.html" with field=form.service_description wide=True %}
+          {% include "customer_service/_field.html" with field=form.damage_type %}
+          {% include "customer_service/_field.html" with field=form.cause %}
+          {% include "customer_service/_field.html" with field=form.cause_notes wide=True %}
+        </div>
+      </div>
+    </section>
+
+    <section class="lv-card" aria-labelledby="step-4">
+      <div class="lv-card-body">
+        <h2 class="lv-card-title" id="step-4"><span class="text-accent tabular me-2">04</span>Status</h2>
+        <p class="lv-hint">New files start as New. Add photos and notes after saving.</p>
+        <fieldset class="lv-field">
+          <legend class="lv-label">Status<span class="text-error" aria-hidden="true"> *</span></legend>
+          <div class="lv-segmented lv-segmented-wrap" role="radiogroup" aria-label="Status">
+            {% for radio in form.status %}<label class="lv-seg">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}
+          </div>
+          {% if form.status.errors %}<p class="lv-error">{{ form.status.errors|join:" " }}</p>{% endif %}
+        </fieldset>
+        {% include "customer_service/_waiting_days.html" with field=form.waiting_follow_up_days %}
+      </div>
+    </section>
+
+    <div class="lv-actionbar">
+      <a class="btn btn-ghost" href="{{ back }}">Cancel</a>
+      <button type="submit" class="btn btn-primary">{% if is_create %}Save service file{% else %}Save changes{% endif %}</button>
+    </div>
+  </form>
+
+  <p class="text-sm text-muted">{% if is_create %}After saving, the file gets its number and appears in Open files. If nobody follows it up in time ({{ follow_up_rule }}) it moves to Needs follow-up.{% else %}If someone else saves this file while you're editing, you'll be asked to reload before your changes are saved.{% endif %}</p>
+</div>
+{% endblock %}

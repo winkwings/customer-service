@@ -1,0 +1,6 @@
+{% load customer_service_tags %}<div class="lv-field{% if wide %} lv-field-wide{% endif %}">
+  <label class="lv-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="text-error" aria-hidden="true"> *</span>{% endif %}</label>
+  {{ field|lv_widget }}
+  {% if field.help_text %}<p class="lv-hint" id="{{ field.auto_id }}_hint">{{ field.help_text }}</p>{% endif %}
+  {% if field.errors %}<p class="lv-error" id="{{ field.auto_id }}_error">{{ field.errors|join:" " }}</p>{% endif %}
+</div>

@@ -1,0 +1,42 @@
+{% load customer_service_tags %}{% comment %}
+  Shared list table. Needs: files, return_to. On mobile each row becomes a card (CSS only).
+{% endcomment %}<div class="lv-table-wrap">
+  <table class="lv-table lv-table-cards">
+    <caption class="sr-only">{{ caption }}</caption>
+    <thead>
+      <tr>
+        <th scope="col">File</th>
+        <th scope="col">Customer</th>
+        <th scope="col">Service type</th>
+        <th scope="col">Status</th>
+        <th scope="col">Last activity</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for f in files %}
+        <tr>
+          <td data-label="File">
+            <a class="lv-row-link tabular" href="{% url 'customer_service:file_detail' f.file_number %}?return_to={{ return_to|urlencode }}">{{ f.file_number }}</a>
+            <div class="text-xs text-muted tabular">{{ f.invoice_number|default:"No invoice no." }}</div>
+          </td>
+          <td data-label="Customer">
+            {{ f.customer_name }}
+            <div class="text-xs text-muted tabular">{{ f.phone }}</div>
+          </td>
+          <td data-label="Service type">
+            {{ f.get_service_type_display }}
+            {% if f.service_description %}<div class="text-xs text-muted lv-truncate">{{ f.service_description|truncatechars:60 }}</div>{% endif %}
+          </td>
+          <td data-label="Status">
+            {% include "customer_service/_status_badge.html" %}
+            {% if f.next_scheduled %}<div class="text-xs text-muted tabular">Next: {{ f.next_scheduled|date:"M j, g:i A" }}</div>{% endif %}
+          </td>
+          <td data-label="Last activity" class="tabular">
+            {{ f.last_activity_at|date:"M j, Y" }}
+            <div class="text-xs text-muted">{{ f.last_activity_at|days_since }}</div>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

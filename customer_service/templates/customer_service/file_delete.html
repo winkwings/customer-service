@@ -1,0 +1,23 @@
+{% extends "customer_service/_portal_base_placeholder.html" %}
+{% block title %}Delete file {{ file.file_number }}{% endblock %}
+{% block page_kind %}task{% endblock %}
+{% block page_navigation %}<a class="lv-back" href="{{ back }}">← File {{ file.file_number }}</a>{% endblock %}
+{% block page_title %}
+  <h1 class="lv-page-title">Delete service file <span class="tabular">{{ file.file_number }}</span>?</h1>
+  <p class="lv-page-subtitle">{{ file.customer_name }} · {{ file.get_service_type_display }}</p>
+{% endblock %}
+{% block content %}
+<div class="lv-form-wrap">
+  <section class="lv-card"><div class="lv-card-body">
+    <p>The file disappears from every list and can't be opened from this app.</p>
+    <p class="text-sm text-muted">Its activity history is kept on record. If the issue is finished, consider marking it <strong>Resolved</strong> or <strong>Closed</strong> instead.</p>
+    <form method="post" class="lv-dialog-actions">
+      {% csrf_token %}
+      <input type="hidden" name="portal_session_state" value="{{ portal_session_state }}">
+      <input type="hidden" name="version" value="{{ file.version }}">
+      <a class="btn btn-ghost" href="{{ back }}">Keep file</a>
+      <button type="submit" class="btn btn-error">Delete file</button>
+    </form>
+  </div></section>
+</div>
+{% endblock %}

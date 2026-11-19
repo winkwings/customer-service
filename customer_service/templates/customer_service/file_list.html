@@ -1,0 +1,90 @@
+{% extends "customer_service/_portal_base_placeholder.html" %}{% load static %}
+{% block title %}Service files{% endblock %}
+{% block page_title %}
+  <h1 class="lv-page-title">{% if view == "follow_up" %}Needs follow-up.{% else %}Service files.{% endif %}</h1>
+  <p class="lv-page-subtitle">{% if view == "follow_up" %}No activity for: {{ follow_up_rule }}.{% else %}Search, filter and open any service file.{% endif %}</p>
+{% endblock %}
+{% block page_actions %}
+  <a class="btn btn-primary" href="{% url 'customer_service:file_create' %}?return_to={{ return_to|urlencode }}">
+    <svg class="lv-icon" aria-hidden="true" focusable="false"><use href="{% static 'customer_service/placeholder-icons.svg' %}#plus"></use></svg>
+    New service file
+  </a>
+{% endblock %}
+{% block content %}
+<nav class="lv-tabs" aria-label="File groups">
+  {% for key, label in views.items %}
+    <a href="?view={{ key }}{% if q %}&amp;q={{ q|urlencode }}{% endif %}"{% if key == view %} aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>
+
+<form method="get" class="lv-card lv-filterbar" role="search" aria-label="Filter service files">
+  <input type="hidden" name="view" value="{{ view }}">
+  <div class="lv-filterbar-fields">
+    <div class="lv-field lv-field-grow">
+      <label class="lv-label" for="f-q">Search</label>
+      <input class="input w-full" id="f-q" name="q" type="search" value="{{ q }}" maxlength="100" placeholder="File no., customer, invoice, phone…">
+    </div>
+    <div class="lv-field">
+      <label class="lv-label" for="f-status">Status</label>
+      <select class="select w-full" id="f-status" name="status">
+        <option value="">Any status</option>
+        {% for key, label in statuses %}<option value="{{ key }}"{% if key == status %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="lv-field">
+      <label class="lv-label" for="f-type">Service type</label>
+      <select class="select w-full" id="f-type" name="service_type">
+        <option value="">Any type</option>
+        {% for key, label in service_types %}<option value="{{ key }}"{% if key == service_type %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="lv-field">
+      <label class="lv-label" for="f-scheduled">Schedule</label>
+      <select class="select w-full" id="f-scheduled" name="scheduled">
+        <option value="">Any</option>
+        <option value="yes"{% if scheduled == "yes" %} selected{% endif %}>Scheduled</option>
+        <option value="no"{% if scheduled == "no" %} selected{% endif %}>Not scheduled</option>
+      </select>
+    </div>
+    <div class="lv-field">
+      <label class="lv-label" for="f-sort">Sort by</label>
+      <select class="select w-full" id="f-sort" name="sort">
+        {% for key, label in sorts.items %}<option value="{{ key }}"{% if key == sort %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+  </div>
+  <div class="lv-filterbar-actions">
+    <button type="submit" class="btn btn-primary">Apply</button>
+    {% if filtered %}<a class="btn btn-ghost" href="?view={{ view }}">Clear</a>{% endif %}
+  </div>
+</form>
+
+<p class="text-sm text-muted lv-result-count" role="status">
+  {{ page.paginator.count }} file{{ page.paginator.count|pluralize }}{% if page.paginator.num_pages > 1 %} · page {{ page.number }} of {{ page.paginator.num_pages }}{% endif %}
+</p>
+
+{% if page.object_list %}
+  {% include "customer_service/_file_table.html" with files=page.object_list caption="Service files" %}
+  {% if page.paginator.num_pages > 1 %}
+    <nav class="lv-pagination" aria-label="Pages">
+      {% if page.has_previous %}<a class="btn btn-ghost btn-sm" href="{% querystring page=page.previous_page_number %}">← Previous</a>{% endif %}
+      <span class="text-sm text-muted tabular">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}<a class="btn btn-ghost btn-sm" href="{% querystring page=page.next_page_number %}">Next →</a>{% endif %}
+    </nav>
+  {% endif %}
+{% else %}
+  <div class="lv-card"><div class="lv-card-body lv-empty">
+    <svg class="lv-icon lv-icon-lg lv-empty-icon" aria-hidden="true" focusable="false"><use href="{% static 'customer_service/placeholder-icons.svg' %}#list"></use></svg>
+    {% if filtered %}
+      <p><strong>No files match these filters.</strong></p>
+      <p class="text-muted text-sm"><a class="lv-link" href="?view={{ view }}">Clear the filters</a> to see every file in this group.</p>
+    {% elif view == "follow_up" %}
+      <p><strong>All caught up.</strong></p>
+      <p class="text-muted text-sm">Every file is within its follow-up time ({{ follow_up_rule }}).</p>
+    {% else %}
+      <p><strong>No files here yet.</strong></p>
+      <p class="text-muted text-sm">New service files appear here as soon as they're saved.</p>
+    {% endif %}
+  </div></div>
+{% endif %}
+{% endblock %}

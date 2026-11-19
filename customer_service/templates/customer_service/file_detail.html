@@ -1,0 +1,239 @@
+{% extends "customer_service/_portal_base_placeholder.html" %}{% load static customer_service_tags %}
+{% block title %}File {{ file.file_number }}{% endblock %}
+{% block page_navigation %}<a class="lv-back" href="{{ back }}">← Service files</a>{% endblock %}
+{% block page_title %}
+  <h1 class="lv-page-title">Service file <span class="tabular">{{ file.file_number }}</span>.</h1>
+  <p class="lv-page-subtitle">{{ file.customer_name }} · {{ file.get_service_type_display }} · {% include "customer_service/_status_badge.html" with f=file %}</p>
+{% endblock %}
+{% block page_actions %}
+  <a class="btn btn-ghost" href="{% url 'customer_service:file_delete' file.file_number %}">
+    <svg class="lv-icon" aria-hidden="true" focusable="false"><use href="{% static 'customer_service/placeholder-icons.svg' %}#trash"></use></svg>
+    Delete
+  </a>
+  <a class="btn btn-primary" href="{% url 'customer_service:file_edit' file.file_number %}?return_to={{ return_to|urlencode }}">
+    <svg class="lv-icon" aria-hidden="true" focusable="false"><use href="{% static 'customer_service/placeholder-icons.svg' %}#pencil"></use></svg>
+    Edit service file
+  </a>
+{% endblock %}
+{% block content %}
+{% if file.needs_follow_up %}
+  <div class="alert alert-warning lv-alert" role="note">
+    <svg class="lv-icon" aria-hidden="true" focusable="false"><use href="{% static 'customer_service/placeholder-icons.svg' %}#triangle-alert"></use></svg>
+    <span>No activity since {{ file.last_activity_at|date:"M j" }} ({{ file.last_activity_at|days_since }}); {{ file.get_status_display }} files need follow-up every {{ file.follow_up_days }} days. Contact the customer, add a note{% if file.schedule_state %} or complete the scheduled activity{% else %} or schedule an activity{% endif %}.</span>
+  </div>
+{% endif %}
+
+<div class="lv-detail-grid">
+  <div class="lv-detail-main">
+    <section class="lv-card" aria-labelledby="customer-title">
+      <div class="lv-card-body">
+        <h2 class="lv-card-title" id="customer-title"><span class="text-accent tabular me-2">01</span>Customer</h2>
+        <dl class="lv-kv">
+          <div><dt>Name</dt><dd>{{ file.customer_name }}</dd></div>
+          <div><dt>Phone</dt><dd><a class="lv-link tabular" href="tel:{{ file.phone }}">{{ file.phone }}</a></dd></div>
+          <div><dt>Email</dt><dd>{% if file.email %}<a class="lv-link" href="mailto:{{ file.email }}">{{ file.email }}</a>{% else %}—{% endif %}</dd></div>
+          <div><dt>Address</dt><dd>{{ file.address|default:"—" }}</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="lv-card" aria-labelledby="purchase-title">
+      <div class="lv-card-body">
+        <h2 class="lv-card-title" id="purchase-title"><span class="text-accent tabular me-2">02</span>Purchase</h2>
+        <dl class="lv-kv">
+          <div><dt>Levida invoice no.</dt><dd class="tabular">{{ file.invoice_number|default:"—" }}</dd></div>
+          <div><dt>Invoice date</dt><dd class="tabular">{{ file.invoice_date|date:"M j, Y"|default:"—" }}</dd></div>
+          <div><dt>Product / furniture</dt><dd>{{ file.product|default:"—" }}</dd></div>
+          <div><dt>Description</dt><dd>{{ file.product_description|default:"—" }}</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="lv-card" aria-labelledby="issue-title">
+      <div class="lv-card-body">
+        <h2 class="lv-card-title" id="issue-title"><span class="text-accent tabular me-2">03</span>Issue</h2>
+        <dl class="lv-kv">
+          <div><dt>Service type</dt><dd>{{ file.get_service_type_display }}</dd></div>
+          <div><dt>Warranty</dt><dd>{{ file.get_warranty_type_display|default:"Not recorded" }}</dd></div>
+          <div><dt>Damage type</dt><dd>{{ file.get_damage_type_display|default:"Not recorded" }}</dd></div>
+          <div><dt>Cause</dt><dd>{{ file.get_cause_display|default:"Not recorded" }}</dd></div>
+          <div class="lv-kv-wide"><dt>Service description</dt><dd class="lv-prewrap">{{ file.service_description|default:"—" }}</dd></div>
+          <div class="lv-kv-wide"><dt>Cause notes</dt><dd class="lv-prewrap">{{ file.cause_notes|default:"—" }}</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="lv-card" id="evidence" aria-labelledby="evidence-title">
+      <div class="lv-card-body">
+        <h2 class="lv-card-title" id="evidence-title"><span class="text-accent tabular me-2">04</span>Photo and video evidence</h2>
+        {% if attachments %}
+          <ul class="lv-files" role="list">
+            {% for a in attachments %}
+              {% url 'customer_service:attachment_download' file.file_number a.pk as a_url %}
+              <li class="lv-file">
+                <a class="lv-file-link" href="{{ a_url }}" target="_blank" rel="noopener">
+                  {% if a.is_image %}<img class="lv-thumb" src="{{ a_url }}" alt="" loading="lazy">{% else %}<span class="lv-thumb lv-thumb-icon" aria-hidden="true"><svg class="lv-icon lv-icon-lg" focusable="false"><use href="{% static 'customer_service/placeholder-icons.svg' %}#file"></use></svg></span>{% endif %}
+                  <span class="lv-file-meta"><span class="lv-file-name">{{ a.original_name }}</span><span class="text-xs text-muted">{{ a.size_bytes|filesize }} · {{ a.uploaded_at|date:"M j, Y" }}</span></span>
+                </a>
+                <form method="post" action="{% url 'customer_service:attachment_delete' file.file_number a.pk %}" data-lv-confirm="Remove {{ a.original_name }} from this file? This can't be undone.">
+                  {% csrf_token %}<input type="hidden" name="portal_session_state" value="{{ portal_session_state }}">
+                  <button type="submit" class="btn btn-ghost btn-square" aria-label="Remove {{ a.original_name }}">
+                    <svg class="lv-icon" aria-hidden="true" focusable="false"><use href="{% static 'customer_service/placeholder-icons.svg' %}#trash"></use></svg>
+                  </button>
+                </form>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-sm text-muted">No photos or videos yet.</p>
+        {% endif %}
+        <form method="post" enctype="multipart/form-data" action="{% url 'customer_service:attachment_upload' file.file_number %}" class="lv-upload">
+          {% csrf_token %}<input type="hidden" name="portal_session_state" value="{{ portal_session_state }}">
+          <div class="lv-field">
+            <label class="lv-label" for="{{ attachment_form.files.id_for_label }}">Add photos or videos</label>
+            {{ attachment_form.files }}
+            <p class="lv-hint">JPG, PNG, HEIC, WEBP, MP4, MOV or PDF · up to 20 MB each · 10 at a time.</p>
+          </div>
+          <button type="submit" class="btn btn-outline">
+            <svg class="lv-icon" aria-hidden="true" focusable="false"><use href="{% static 'customer_service/placeholder-icons.svg' %}#paperclip"></use></svg>
+            Upload
+          </button>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <aside class="lv-detail-side" aria-label="Status and activity">
+    <section class="lv-card" aria-labelledby="status-title">
+      <div class="lv-card-body">
+        <h2 class="lv-card-title" id="status-title">Status</h2>
+        <p class="text-sm">Now: <strong>{{ file.status_label }}</strong>{% if file.needs_follow_up %}<br><span class="text-error">Follow-up was due {{ file.follow_up_due|date:"M j, Y" }}.</span>{% elif file.follow_up_due %}<br><span class="text-muted">Follow-up due {{ file.follow_up_due|date:"M j, Y" }} if nothing happens before then.</span>{% endif %}</p>
+        <form method="post" action="{% url 'customer_service:file_status' file.file_number %}">
+          {% csrf_token %}
+          <input type="hidden" name="portal_session_state" value="{{ portal_session_state }}">
+          <input type="hidden" name="version" value="{{ file.version }}">
+          <fieldset class="lv-field">
+            <legend class="lv-label">Change status</legend>
+            <div class="lv-segmented lv-segmented-wrap" role="radiogroup" aria-label="Status">
+              {% for radio in status_form.status %}<label class="lv-seg">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}
+            </div>
+          </fieldset>
+          {% include "customer_service/_waiting_days.html" with field=status_form.waiting_days %}
+          <div class="lv-field">
+            <label class="lv-label" for="{{ status_form.note.id_for_label }}">Note (optional)</label>
+            {{ status_form.note }}
+          </div>
+          <button type="submit" class="btn btn-primary w-full">Update status</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="lv-card" id="schedule" aria-labelledby="schedule-title">
+      <div class="lv-card-body">
+        <h2 class="lv-card-title" id="schedule-title">Schedule</h2>
+        {% if schedule_open %}
+          <ul class="lv-plan" role="list">
+            {% for item in schedule_open %}
+              <li class="lv-plan-item{% if item.is_overdue %} lv-plan-overdue{% endif %}">
+                <div>
+                  <p class="text-sm"><strong>{{ item.get_activity_type_display }}</strong></p>
+                  <p class="text-sm tabular">{{ item.scheduled_for|date:"D, M j, g:i A" }}{% if item.is_overdue %} · <span class="text-error">overdue</span>{% endif %}</p>
+                  <p class="text-xs text-muted">Planned at stage <span class="badge badge-soft badge-sm {{ item.stage_badge }}">{{ item.get_stage_display }}</span></p>
+                  {% if item.note %}<p class="text-xs text-muted">{{ item.note }}</p>{% endif %}
+                </div>
+                <div class="lv-row-actions">
+                  <form method="post" action="{% url 'customer_service:schedule_done' file.file_number item.pk %}">
+                    {% csrf_token %}<input type="hidden" name="portal_session_state" value="{{ portal_session_state }}">
+                    <button type="submit" class="btn btn-outline btn-sm" aria-label="Mark done: {{ item.get_activity_type_display }}">
+                      <svg class="lv-icon lv-icon-sm" aria-hidden="true" focusable="false"><use href="{% static 'customer_service/placeholder-icons.svg' %}#check-small"></use></svg>Done
+                    </button>
+                  </form>
+                  <form method="post" action="{% url 'customer_service:schedule_cancel' file.file_number item.pk %}" data-lv-confirm="Cancel “{{ item.get_activity_type_display }}” on {{ item.scheduled_for|date:'M j, g:i A' }}?">
+                    {% csrf_token %}<input type="hidden" name="portal_session_state" value="{{ portal_session_state }}">
+                    <button type="submit" class="btn btn-ghost btn-sm" aria-label="Cancel: {{ item.get_activity_type_display }}">Cancel</button>
+                  </form>
+                </div>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-sm text-muted">Nothing scheduled for this file.</p>
+        {% endif %}
+
+        <form method="post" action="{% url 'customer_service:schedule_add' file.file_number %}" class="lv-plan-form">
+          {% csrf_token %}
+          <input type="hidden" name="portal_session_state" value="{{ portal_session_state }}">
+          <h3 class="lv-label">Schedule an activity</h3>
+          <div class="lv-field">
+            <label class="lv-label" for="{{ schedule_form.activity_type.id_for_label }}">Activity</label>
+            {{ schedule_form.activity_type }}
+            <p class="lv-hint">Suggestions fit the current stage: {{ file.get_status_display }}.</p>
+          </div>
+          <div class="lv-field">
+            <label class="lv-label" for="{{ schedule_form.scheduled_for.id_for_label }}">Date and time</label>
+            {{ schedule_form.scheduled_for }}
+            <p class="lv-hint">Toronto time.</p>
+          </div>
+          <div class="lv-field">
+            <label class="lv-label" for="{{ schedule_form.note.id_for_label }}">Note (optional)</label>
+            {{ schedule_form.note }}
+          </div>
+          <button type="submit" class="btn btn-primary w-full">
+            <svg class="lv-icon" aria-hidden="true" focusable="false"><use href="{% static 'customer_service/placeholder-icons.svg' %}#calendar"></use></svg>
+            Schedule
+          </button>
+        </form>
+
+        {% if schedule_done %}
+          <details class="lv-plan-done">
+            <summary class="text-sm">Recently completed ({{ schedule_done|length }})</summary>
+            <ul role="list">
+              {% for item in schedule_done %}<li class="text-sm text-muted">{{ item.get_activity_type_display }} · done {{ item.done_at|date:"M j, g:i A" }}</li>{% endfor %}
+            </ul>
+          </details>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="lv-card" aria-labelledby="note-title">
+      <div class="lv-card-body">
+        <h2 class="lv-card-title" id="note-title">Add a note</h2>
+        <p class="lv-hint">Log calls, messages and updates. A note resets the follow-up clock.</p>
+        <form method="post" action="{% url 'customer_service:file_note' file.file_number %}">
+          {% csrf_token %}
+          <input type="hidden" name="portal_session_state" value="{{ portal_session_state }}">
+          <div class="lv-field">
+            <label class="lv-label sr-only" for="{{ note_form.note.id_for_label }}">Note</label>
+            {{ note_form.note }}
+          </div>
+          <button type="submit" class="btn btn-outline w-full">Add note</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="lv-card" id="activity" aria-labelledby="activity-title">
+      <div class="lv-card-body">
+        <h2 class="lv-card-title" id="activity-title">Activity</h2>
+        <p class="lv-hint">Opened {{ file.created_at|date:"M j, Y, g:i A" }} · Toronto</p>
+        <ol class="lv-timeline">
+          {% for e in activity %}
+            <li>
+              <p class="text-sm"><strong>{{ e.actor_name }}</strong>
+                {% if e.action == "updated" %}changed <strong>{{ e.field_label }}</strong>
+                {% elif e.action == "status" %}changed <strong>status</strong>
+                {% else %}{{ e.get_action_display|lower }}{% endif %}
+              </p>
+              {% if e.action == "updated" or e.action == "status" %}
+                <p class="text-sm lv-change"><span class="lv-old">{{ e.old_value|truncatechars:120 }}</span> → <span>{{ e.new_value|truncatechars:120 }}</span></p>
+              {% elif e.action == "attachment_added" or e.action == "scheduled" or e.action == "schedule_done" %}<p class="text-sm text-muted">{{ e.new_value }}</p>
+              {% elif e.action == "attachment_removed" or e.action == "schedule_cancelled" %}<p class="text-sm text-muted">{{ e.old_value }}</p>{% endif %}
+              {% if e.note %}<p class="text-sm lv-note lv-prewrap">{{ e.note }}</p>{% endif %}
+              <p class="text-xs text-muted tabular"><time datetime="{{ e.created_at|date:'c' }}">{{ e.created_at|date:"M j, Y, g:i A" }}</time></p>
+            </li>
+          {% endfor %}
+        </ol>
+      </div>
+    </section>
+  </aside>
+</div>
+{% endblock %}

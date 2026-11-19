@@ -1,0 +1,91 @@
+Found 57 test(s).
+Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+Operations to perform:
+  Synchronize unmigrated apps: messages, staticfiles
+  Apply all migrations: auth, contenttypes, customer_service, sessions
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0001_initial... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying customer_service.0001_initial... OK
+  Applying customer_service.0002_scheduled_activity... OK
+  Applying customer_service.0003_under_review_waiting_days... OK
+  Applying sessions.0001_initial... OK
+System check identified no issues (0 silenced).
+test_anonymous_post_changes_nothing (customer_service.tests.test_customer_service.AccessTests.test_anonymous_post_changes_nothing) ... ok
+test_anonymous_redirected_to_login_on_every_page (customer_service.tests.test_customer_service.AccessTests.test_anonymous_redirected_to_login_on_every_page) ... ok
+test_attachment_of_other_file_is_404 (customer_service.tests.test_customer_service.AccessTests.test_attachment_of_other_file_is_404) ... ok
+test_deleted_or_missing_file_is_404 (customer_service.tests.test_customer_service.AccessTests.test_deleted_or_missing_file_is_404) ... ok
+test_employee_and_no_role_denied (customer_service.tests.test_customer_service.AccessTests.test_employee_and_no_role_denied) ... ok
+test_employee_cannot_post_directly (customer_service.tests.test_customer_service.AccessTests.test_employee_cannot_post_directly) ... ok
+test_inactive_user_denied (customer_service.tests.test_customer_service.AccessTests.test_inactive_user_denied) ... ok
+test_owner_admin_sales_allowed (customer_service.tests.test_customer_service.AccessTests.test_owner_admin_sales_allowed) ... ok
+test_bad_extension_and_size_rejected (customer_service.tests.test_customer_service.AttachmentTests.test_bad_extension_and_size_rejected) ... ok
+test_upload_download_delete (customer_service.tests.test_customer_service.AttachmentTests.test_upload_download_delete) ... ok
+test_company_lists_offered_in_order (customer_service.tests.test_customer_service.CreateTests.test_company_lists_offered_in_order) ... ok
+test_create_assigns_number_and_logs (customer_service.tests.test_customer_service.CreateTests.test_create_assigns_number_and_logs) ... ok
+test_double_submit_does_not_duplicate (customer_service.tests.test_customer_service.CreateTests.test_double_submit_does_not_duplicate) ... ok
+test_html_rejected (customer_service.tests.test_customer_service.CreateTests.test_html_rejected) ... ok
+test_invalid_values_rejected (customer_service.tests.test_customer_service.CreateTests.test_invalid_values_rejected) ... ok
+test_missing_token_rejected (customer_service.tests.test_customer_service.CreateTests.test_missing_token_rejected) ... ok
+test_numbers_increment (customer_service.tests.test_customer_service.CreateTests.test_numbers_increment) ... ok
+test_purchase_fields_saved_and_no_amount (customer_service.tests.test_customer_service.CreateTests.test_purchase_fields_saved_and_no_amount) ... ok
+test_required_fields (customer_service.tests.test_customer_service.CreateTests.test_required_fields) ... ok
+test_token_from_other_user_rejected (customer_service.tests.test_customer_service.CreateTests.test_token_from_other_user_rejected) ... ok
+test_get_not_allowed_for_changes (customer_service.tests.test_customer_service.CsrfAndSessionTests.test_get_not_allowed_for_changes) ... ok
+test_header_session_accepted (customer_service.tests.test_customer_service.CsrfAndSessionTests.test_header_session_accepted) ... ok
+test_post_requires_csrf (customer_service.tests.test_customer_service.CsrfAndSessionTests.test_post_requires_csrf) ... ok
+test_stale_session_gets_409 (customer_service.tests.test_customer_service.CsrfAndSessionTests.test_stale_session_gets_409) ... ok
+test_delete_stale_version (customer_service.tests.test_customer_service.DeleteTests.test_delete_stale_version) ... ok
+test_soft_delete_keeps_history (customer_service.tests.test_customer_service.DeleteTests.test_soft_delete_keeps_history) ... ok
+test_edit_saves_bumps_version_and_logs_changes (customer_service.tests.test_customer_service.EditTests.test_edit_saves_bumps_version_and_logs_changes) ... ok
+test_no_change_no_log (customer_service.tests.test_customer_service.EditTests.test_no_change_no_log) ... ok
+test_stale_version_rejected (customer_service.tests.test_customer_service.EditTests.test_stale_version_rejected) ... ok
+test_rule_per_status (customer_service.tests.test_customer_service.FollowUpTests.test_rule_per_status) ... ok
+test_pagination_is_25 (customer_service.tests.test_customer_service.ListTests.test_pagination_is_25) ... ok
+test_return_to_only_inside_module (customer_service.tests.test_customer_service.ListTests.test_return_to_only_inside_module) ... ok
+test_unknown_sort_and_view_fall_back (customer_service.tests.test_customer_service.ListTests.test_unknown_sort_and_view_fall_back) ... ok
+test_views_and_search (customer_service.tests.test_customer_service.ListTests.test_views_and_search) ... ok
+test_access_and_session_rules (customer_service.tests.test_customer_service.ScheduleTests.test_access_and_session_rules) ... ok
+test_cancel_removes_and_logs (customer_service.tests.test_customer_service.ScheduleTests.test_cancel_removes_and_logs) ... ok
+test_done_resets_clock_and_clears_tag (customer_service.tests.test_customer_service.ScheduleTests.test_done_resets_clock_and_clears_tag) ... ok
+test_invalid_schedule_rejected (customer_service.tests.test_customer_service.ScheduleTests.test_invalid_schedule_rejected) ... ok
+test_item_of_other_file_is_404_and_done_twice_is_404 (customer_service.tests.test_customer_service.ScheduleTests.test_item_of_other_file_is_404_and_done_twice_is_404) ... ok
+test_overdue_schedule_tag (customer_service.tests.test_customer_service.ScheduleTests.test_overdue_schedule_tag) ... ok
+test_schedule_page_views_and_filters (customer_service.tests.test_customer_service.ScheduleTests.test_schedule_page_views_and_filters) ... ok
+test_schedule_pagination_is_25 (customer_service.tests.test_customer_service.ScheduleTests.test_schedule_pagination_is_25) ... ok
+test_scheduled_case_stays_in_follow_up_with_green_tag (customer_service.tests.test_customer_service.ScheduleTests.test_scheduled_case_stays_in_follow_up_with_green_tag) ... ok
+test_suggestions_follow_stage (customer_service.tests.test_customer_service.ScheduleTests.test_suggestions_follow_stage) ... ok
+test_csp_blocks_inline (customer_service.tests.test_customer_service.SecurityHeaderTests.test_csp_blocks_inline) ... ok
+test_pages_have_no_inline_code (customer_service.tests.test_customer_service.SecurityHeaderTests.test_pages_have_no_inline_code) ... ok
+test_closed_ends_file_and_ready_stays_open (customer_service.tests.test_customer_service.StatusNoteTests.test_closed_ends_file_and_ready_stays_open) ... ok
+test_note_rejects_html_and_empty (customer_service.tests.test_customer_service.StatusNoteTests.test_note_rejects_html_and_empty) ... ok
+test_note_resets_follow_up (customer_service.tests.test_customer_service.StatusNoteTests.test_note_resets_follow_up) ... ok
+test_status_change (customer_service.tests.test_customer_service.StatusNoteTests.test_status_change) ... ok
+test_status_stale_version (customer_service.tests.test_customer_service.StatusNoteTests.test_status_stale_version) ... ok
+test_changing_only_the_days_is_saved (customer_service.tests.test_customer_service.WaitingDaysTests.test_changing_only_the_days_is_saved) ... ok
+test_edit_and_create_forms_require_days_for_waiting (customer_service.tests.test_customer_service.WaitingDaysTests.test_edit_and_create_forms_require_days_for_waiting) ... ok
+test_leaving_waiting_clears_days (customer_service.tests.test_customer_service.WaitingDaysTests.test_leaving_waiting_clears_days) ... ok
+test_older_waiting_file_without_days_uses_fallback (customer_service.tests.test_customer_service.WaitingDaysTests.test_older_waiting_file_without_days_uses_fallback) ... ok
+test_waiting_needs_days (customer_service.tests.test_customer_service.WaitingDaysTests.test_waiting_needs_days) ... ok
+test_waiting_with_days_saved_logged_and_used (customer_service.tests.test_customer_service.WaitingDaysTests.test_waiting_with_days_saved_logged_and_used) ... ok
+
+----------------------------------------------------------------------
+Ran 57 tests in 11.965s
+
+OK
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...

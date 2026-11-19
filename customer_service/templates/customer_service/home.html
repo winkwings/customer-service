@@ -1,0 +1,93 @@
+{% extends "customer_service/_portal_base_placeholder.html" %}{% load static %}
+{% block title %}Overview{% endblock %}
+{% block page_title %}
+  <h1 class="lv-page-title">Customer service.</h1>
+  <p class="lv-page-subtitle">Every service file, from the first call to resolved.</p>
+{% endblock %}
+{% block page_actions %}
+  <a class="btn btn-primary" href="{% url 'customer_service:file_create' %}?return_to={{ request.get_full_path|urlencode }}">
+    <svg class="lv-icon" aria-hidden="true" focusable="false"><use href="{% static 'customer_service/placeholder-icons.svg' %}#plus"></use></svg>
+    New service file
+  </a>
+{% endblock %}
+{% block content %}
+<section class="lv-stats" aria-label="Summary">
+  <a class="lv-stat" href="{% url 'customer_service:file_list' %}?view=active">
+    <span class="lv-stat-label">Open files</span>
+    <span class="lv-stat-value tabular">{{ stats.open }}</span>
+  </a>
+  <a class="lv-stat{% if stats.follow_up %} lv-stat-alert{% endif %}" href="{% url 'customer_service:file_list' %}?view=follow_up">
+    <span class="lv-stat-label">Need follow-up</span>
+    <span class="lv-stat-value tabular">{{ stats.follow_up }}</span>
+  </a>
+  <a class="lv-stat" href="{% url 'customer_service:file_list' %}?view=active&amp;status=new">
+    <span class="lv-stat-label">New, not started</span>
+    <span class="lv-stat-value tabular">{{ stats.new }}</span>
+  </a>
+  <a class="lv-stat" href="{% url 'customer_service:file_list' %}?view=resolved&amp;sort=activity">
+    <span class="lv-stat-label">Resolved, last 30 days</span>
+    <span class="lv-stat-value tabular">{{ stats.resolved_30 }}</span>
+  </a>
+</section>
+
+<section class="lv-card" aria-labelledby="follow-up-title">
+  <div class="lv-card-body">
+    <div class="lv-card-head">
+      <div>
+        <h2 class="lv-card-title" id="follow-up-title">Needs follow-up</h2>
+        <p class="lv-hint">No activity for: {{ follow_up_rule }}. A note, a change or a completed scheduled activity resets the clock.</p>
+      </div>
+      {% if stats.follow_up > follow_up|length %}<a class="btn btn-ghost btn-sm" href="{% url 'customer_service:file_list' %}?view=follow_up">See all {{ stats.follow_up }}</a>{% endif %}
+    </div>
+    {% if follow_up %}
+      {% include "customer_service/_file_table.html" with files=follow_up caption="Files that need follow-up" return_to=request.get_full_path %}
+    {% else %}
+      <div class="lv-empty">
+        <svg class="lv-icon lv-icon-lg lv-empty-icon" aria-hidden="true" focusable="false"><use href="{% static 'customer_service/placeholder-icons.svg' %}#check"></use></svg>
+        <p><strong>All caught up.</strong></p>
+        <p class="text-muted text-sm">Every file is within its follow-up time ({{ follow_up_rule }}).</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="lv-card" aria-labelledby="coming-title">
+  <div class="lv-card-body">
+    <div class="lv-card-head">
+      <div>
+        <h2 class="lv-card-title" id="coming-title">Coming up</h2>
+        <p class="lv-hint">The next scheduled activities across all files.</p>
+      </div>
+      <a class="btn btn-ghost btn-sm" href="{% url 'customer_service:schedule_list' %}">Full schedule</a>
+    </div>
+    {% if coming_up %}
+      {% include "customer_service/_schedule_table.html" with items=coming_up caption="Coming up" show_file=True return_to=request.get_full_path %}
+    {% else %}
+      <div class="lv-empty">
+        <p><strong>Nothing scheduled.</strong></p>
+        <p class="text-muted text-sm">Open a service file and use “Schedule an activity”.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="lv-card" aria-labelledby="recent-title">
+  <div class="lv-card-body">
+    <div class="lv-card-head">
+      <div>
+        <h2 class="lv-card-title" id="recent-title">Recently active</h2>
+        <p class="lv-hint">Open files with the latest changes.</p>
+      </div>
+      <a class="btn btn-ghost btn-sm" href="{% url 'customer_service:file_list' %}?view=active&amp;sort=activity">All open files</a>
+    </div>
+    {% if recent %}
+      {% include "customer_service/_file_table.html" with files=recent caption="Recently active open files" return_to=request.get_full_path %}
+    {% else %}
+      <div class="lv-empty">
+        <p><strong>No open files yet.</strong></p>
+        <p class="text-muted text-sm">Create a service file when a customer reports an issue.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

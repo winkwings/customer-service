@@ -1,0 +1,56 @@
+{% load static %}{% comment %}
+  Shared schedule table. Needs: items, caption, return_to; show_file adds the file column.
+  On mobile each row becomes a card (lv-table-cards).
+{% endcomment %}<div class="lv-table-wrap">
+  <table class="lv-table lv-table-cards">
+    <caption class="sr-only">{{ caption }}</caption>
+    <thead>
+      <tr>
+        <th scope="col">When</th>
+        <th scope="col">Activity</th>
+        {% if show_file %}<th scope="col">File</th>{% endif %}
+        <th scope="col">Stage</th>
+        <th scope="col"><span class="sr-only">Actions</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in items %}
+        <tr>
+          <td data-label="When" class="tabular">
+            {{ item.scheduled_for|date:"D, M j" }}
+            <div class="text-xs text-muted">{{ item.scheduled_for|date:"g:i A" }}{% if item.is_overdue %} · <span class="text-error">overdue</span>{% endif %}</div>
+          </td>
+          <td data-label="Activity">
+            {{ item.get_activity_type_display }}
+            {% if item.note %}<div class="text-xs text-muted">{{ item.note }}</div>{% endif %}
+          </td>
+          {% if show_file %}
+            <td data-label="File">
+              <a class="lv-row-link tabular" href="{% url 'customer_service:file_detail' item.service_file.file_number %}?return_to={{ return_to|urlencode }}">{{ item.service_file.file_number }}</a>
+              <div class="text-xs text-muted">{{ item.service_file.customer_name }}</div>
+            </td>
+          {% endif %}
+          <td data-label="Stage"><span class="badge badge-soft badge-sm {{ item.stage_badge }}">{{ item.get_stage_display }}</span></td>
+          <td data-label="Actions">
+            {% if item.is_done %}
+              <span class="text-sm text-muted">Done {{ item.done_at|date:"M j, g:i A" }}</span>
+            {% else %}
+              <div class="lv-row-actions">
+                <form method="post" action="{% url 'customer_service:schedule_done' item.service_file.file_number item.pk %}">
+                  {% csrf_token %}<input type="hidden" name="portal_session_state" value="{{ portal_session_state }}"><input type="hidden" name="return_to" value="{{ return_to }}">
+                  <button type="submit" class="btn btn-outline btn-sm" aria-label="Mark done: {{ item.get_activity_type_display }}, file {{ item.service_file.file_number }}">
+                    <svg class="lv-icon lv-icon-sm" aria-hidden="true" focusable="false"><use href="{% static 'customer_service/placeholder-icons.svg' %}#check-small"></use></svg>Done
+                  </button>
+                </form>
+                <form method="post" action="{% url 'customer_service:schedule_cancel' item.service_file.file_number item.pk %}" data-lv-confirm="Cancel “{{ item.get_activity_type_display }}” on {{ item.scheduled_for|date:'M j, g:i A' }}?">
+                  {% csrf_token %}<input type="hidden" name="portal_session_state" value="{{ portal_session_state }}"><input type="hidden" name="return_to" value="{{ return_to }}">
+                  <button type="submit" class="btn btn-ghost btn-sm" aria-label="Cancel: {{ item.get_activity_type_display }}, file {{ item.service_file.file_number }}">Cancel</button>
+                </form>
+              </div>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

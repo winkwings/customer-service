@@ -1,0 +1,11 @@
+# Python / Django
+__pycache__/
+*.py[cod]
+.venv/
+*.sqlite3
+.env
+staticfiles/
+media/
+
+# Levida's own files (levida.css, levida.js, icons, docs, data) - never commit
+reference/

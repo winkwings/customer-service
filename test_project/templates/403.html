@@ -1,0 +1,16 @@
+{% load static %}<!doctype html>
+<html lang="en" data-theme="levida-light">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>No access · Levida</title>
+  <script src="{% static 'customer_service/placeholder-theme.js' %}"></script>
+  <link rel="stylesheet" href="{% static 'customer_service/placeholder-levida.css' %}">
+</head>
+<body class="lv-signin-body">
+  <main id="main" class="lv-signin"><section class="lv-card"><div class="lv-card-body">
+    <h1 class="lv-page-title">No access.</h1>
+    <p class="lv-page-subtitle">Your account can't open customer service files. Ask an owner or admin if you need access.</p>
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn btn-ghost" type="submit">Sign out</button></form>
+  </div></section></main>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{% load static %}{% comment %}
+  Module navigation: 4 primary destinations -> sidebar on desktop, bottom nav on mobile.
+  TODO-PORTAL: declare these in the module registry; the platform renders them.
+{% endcomment %}<nav class="{{ nav_class }}" aria-label="Customer service">
+  {% if nav_class == "lv-nav" %}<p class="lv-nav-section">Customer service</p>{% endif %}
+  <a href="{% url 'customer_service:home' %}"{% if nav == "home" %} aria-current="page"{% endif %}>
+    <svg class="lv-icon" aria-hidden="true" focusable="false"><use href="{% static 'customer_service/placeholder-icons.svg' %}#layout-dashboard"></use></svg>
+    <span>Overview</span>
+  </a>
+  <a href="{% url 'customer_service:file_list' %}"{% if nav == "files" %} aria-current="page"{% endif %}>
+    <svg class="lv-icon" aria-hidden="true" focusable="false"><use href="{% static 'customer_service/placeholder-icons.svg' %}#list"></use></svg>
+    <span>Service files</span>
+  </a>
+  <a href="{% url 'customer_service:file_list' %}?view=follow_up"{% if nav == "follow_up" %} aria-current="page"{% endif %}>
+    <svg class="lv-icon" aria-hidden="true" focusable="false"><use href="{% static 'customer_service/placeholder-icons.svg' %}#clock"></use></svg>
+    <span>Follow-up</span>
+  </a>
+  <a href="{% url 'customer_service:schedule_list' %}"{% if nav == "schedule" %} aria-current="page"{% endif %}>
+    <svg class="lv-icon" aria-hidden="true" focusable="false"><use href="{% static 'customer_service/placeholder-icons.svg' %}#calendar"></use></svg>
+    <span>Schedule</span>
+  </a>
+</nav>
